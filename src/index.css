@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Neutral surface & text scale */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f7f5;
+  --color-canvas: #f2f1ee;
+  --color-border: #e6e4df;
+  --color-border-strong: #d7d4cc;
+
+  --color-ink: #1c1b19;
+  --color-ink-muted: #6b6862;
+  --color-ink-faint: #9a968d;
+
+  /* Brand / accent */
+  --color-accent: #3a5a99;
+  --color-accent-soft: #eaf0fb;
+
+  /* Feedback */
+  --color-danger: #c1432b;
+  --color-danger-soft: #fbebe7;
+  --color-warning: #a3690f;
+  --color-warning-soft: #fbf1de;
+  --color-success: #2f7a4f;
+  --color-success-soft: #e9f5ee;
+
+  /* Priority */
+  --color-priority-low: #6b6862;
+  --color-priority-medium: #a3690f;
+  --color-priority-high: #c1432b;
+
+  --radius-card: 0.625rem;
+  --radius-control: 0.5rem;
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-card-drag: 0 8px 20px -4px rgb(0 0 0 / 0.18);
+  --shadow-overlay: 0 20px 45px -10px rgb(0 0 0 / 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-surface: #1c1c1e;
+    --color-surface-muted: #232325;
+    --color-canvas: #151516;
+    --color-border: #303032;
+    --color-border-strong: #3d3d40;
+
+    --color-ink: #f1f0ee;
+    --color-ink-muted: #a8a6a1;
+    --color-ink-faint: #706e6a;
+
+    --color-accent: #7ea1e0;
+    --color-accent-soft: #1e2a3f;
+
+    --color-danger: #e28273;
+    --color-danger-soft: #3a221f;
+    --color-warning: #d9a75a;
+    --color-warning-soft: #3a2f1c;
+    --color-success: #7fc39a;
+    --color-success-soft: #1d3327;
+
+    --color-priority-low: #a8a6a1;
+    --color-priority-medium: #d9a75a;
+    --color-priority-high: #e28273;
+
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-card-drag: 0 8px 24px -4px rgb(0 0 0 / 0.5);
+    --shadow-overlay: 0 20px 45px -10px rgb(0 0 0 / 0.6);
+  }
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
+}
