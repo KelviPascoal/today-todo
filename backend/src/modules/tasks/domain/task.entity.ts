@@ -99,8 +99,20 @@ export class Task {
     return this.props.clientId;
   }
 
+  get title(): string {
+    return this.props.title;
+  }
+
   get column(): TaskColumn {
     return this.props.column;
+  }
+
+  get state(): TaskState {
+    return this.props.state;
+  }
+
+  get dueDate(): string {
+    return this.props.dueDate;
   }
 
   get position(): number {
