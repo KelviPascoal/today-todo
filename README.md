@@ -43,3 +43,110 @@ src/
 ├── constants/    # colunas, estados, labels
 └── App.tsx
 ```
+
+---
+
+## Evolução full-stack
+
+O projeto está sendo evoluído para uma arquitetura full stack **em dois passos
+claramente separados**, sem tocar no MVP acima.
+
+- **STEP 1 — backend independente ✅**
+  API REST em `backend/` (NestJS · Prisma · PostgreSQL), tudo via Docker.
+  O frontend **continua usando `localStorage`** e não consome a API ainda.
+- **STEP 2 — integração** (ainda não iniciado)
+  O frontend passa a falar com a API, com migração segura dos dados locais.
+
+### Subir tudo (STEP 1)
+
+```bash
+cp .env.example .env
+docker compose up          # frontend + backend + postgres
+docker compose down        # para tudo (mantém o volume do banco)
+docker compose down -v     # ... e apaga os dados do banco
+```
+
+| Serviço | URL |
+|---|---|
+| Frontend (Vite) | http://localhost:5173 |
+| Backend (API)   | http://localhost:3000 |
+| Swagger         | http://localhost:3000/docs |
+| PostgreSQL      | localhost:5432 |
+
+Containers conversam pela rede interna do Docker (host `postgres`, `backend`),
+nunca por `localhost`. Variáveis de ambiente em [`.env.example`](.env.example)
+e [`backend/.env.example`](backend/.env.example) — o `.env` real não é
+commitado.
+
+### Migrations (Prisma)
+
+```bash
+cd backend
+npx prisma migrate dev --name <mudanca>   # criar + aplicar (desenvolvimento)
+npx prisma migrate deploy                 # aplicar pendentes (container/CI/prod)
+```
+
+O container do backend roda `prisma migrate deploy` automaticamente ao subir.
+
+### Arquitetura (resumo)
+
+```
+Presentation (controllers, Zod)
+      ↓
+Application (use cases)
+      ↓
+Domain (entities, regras, repository port)
+      ↑
+Infrastructure (PrismaTaskRepository)
+```
+
+O domínio não conhece Prisma, NestJS nem HTTP. Erros passam por um único
+_exception filter_ global com envelope JSON padronizado. Tarefas são
+segmentadas por um header `x-client-id` (preparado para virar `userId` com
+autenticação no futuro).
+
+### Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | camadas, fluxo de request, estrutura de pastas, modelo de domínio |
+| [docs/api.md](docs/api.md) | endpoints, contrato de erro, exemplos `curl` |
+| [docs/daily-lifecycle.md](docs/daily-lifecycle.md) | a regra de virada de dia, em detalhe |
+| [docs/decisions.md](docs/decisions.md) | registro de decisões técnicas (ADRs) |
+| [backend/README.md](backend/README.md) | como rodar, scripts, variáveis de ambiente |
+
+### Endpoints (STEP 1)
+
+```text
+GET    /health
+
+GET    /tasks
+GET    /tasks/:id
+POST   /tasks
+PATCH  /tasks/:id
+DELETE /tasks/:id
+PATCH  /tasks/:id/move
+PATCH  /tasks/:id/state
+PATCH  /tasks/reorder
+POST   /tasks/import
+
+POST   /daily/process
+```
+
+### Estrutura full-stack
+
+```text
+todo-today/
+├── src/                     # frontend MVP (inalterado)
+├── backend/                 # API NestJS (STEP 1)
+│   ├── prisma/              # schema + migrations
+│   ├── src/
+│   │   ├── modules/tasks/   # domain / application / infrastructure / presentation
+│   │   ├── shared/          # config, prisma, errors, filters, pipes, client-id
+│   │   └── health/
+│   └── test/                # jest (regra diária, validação, use cases)
+├── docs/                    # architecture, api, daily-lifecycle, decisions
+├── docker-compose.yml
+├── Dockerfile.frontend
+└── .env.example
+```
