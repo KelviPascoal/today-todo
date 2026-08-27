@@ -109,3 +109,13 @@ export const importTasksSchema = z
     path: ['date'],
   });
 export type ImportTasksInput = z.infer<typeof importTasksSchema>;
+
+// --- POST /daily/process --------------------------------------------------
+
+export const processDailyCycleSchema = z
+  .object({
+    /** Client's local "today"; defaults to the server's local day (spec §39). */
+    date: localDate.optional(),
+  })
+  .default({});
+export type ProcessDailyCycleInput = z.infer<typeof processDailyCycleSchema>;
