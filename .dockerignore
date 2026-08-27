@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+backend/node_modules
+backend/dist
+.git
+.github
+**/.env
+**/*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

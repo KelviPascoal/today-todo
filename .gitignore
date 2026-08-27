@@ -12,6 +12,18 @@ dist
 dist-ssr
 *.local
 
+# Env files (never commit real secrets — see *.env.example)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Backend build / tooling output
+backend/dist
+backend/coverage
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,0 +1,77 @@
+# Today Todo — full-stack development stack (STEP 1)
+#
+# Brings up three services on an internal Docker network:
+#
+#   frontend (Vite dev server)  ->  backend (NestJS)  ->  postgres
+#
+# During STEP 1 the frontend still runs 100% on localStorage; it is included
+# here only so `docker compose up` boots the whole project. The backend is
+# fully usable on its own (Swagger at http://localhost:${BACKEND_PORT}/docs).
+#
+# Container-to-container communication uses service names (e.g. host "postgres"),
+# never localhost — see backend/.env.example / DATABASE_URL.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: today-todo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-today}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-today}
+      POSTGRES_DB: ${POSTGRES_DB:-today_todo}
+    ports:
+      # Exposed to the host only for debugging / running migrations locally.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume => `docker compose down` keeps the data.
+      # Wipe it explicitly with `docker compose down -v`.
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-today} -d ${POSTGRES_DB:-today_todo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: today-todo-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      # "postgres" is the compose service name, resolved on the internal network.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-today}:${POSTGRES_PASSWORD:-today}@postgres:5432/${POSTGRES_DB:-today_todo}?schema=public
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    volumes:
+      # Bind-mount source for hot reload; keep the container's own node_modules.
+      - ./backend:/app
+      - /app/node_modules
+    # Apply pending migrations on boot, then start Nest in watch mode.
+    command: sh -c "npx prisma migrate deploy && npm run start:dev"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      target: development
+    container_name: today-todo-frontend
+    restart: unless-stopped
+    environment:
+      # Consumed only in STEP 2, when the frontend starts calling the API.
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
