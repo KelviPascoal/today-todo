@@ -28,7 +28,7 @@ single method — swap `deleteMany` for an `archivedAt` update.
 **Context.** Spec §21 says rolled-over tasks get `state = overdue`, but
 §15/§30 want tasks already in `doing` to keep their real state (e.g.
 `waiting_response`) and just show an "overdue since" note. The MVP already
-resolved this in `src/utils/rollover.ts`.
+resolved this in `frontend/src/utils/rollover.ts`.
 
 **Decision.** In `Task.applyDailyRollover()`: tasks in `todo` take
 `state = 'overdue'`; tasks in `doing` keep their state and only get
@@ -141,3 +141,8 @@ source file changed in STEP 1.
 
 **Consequences.** `git diff main` for the frontend is empty except the
 Docker plumbing. The frontend keeps working with the backend switched off.
+
+**Update (post-STEP 1).** The frontend was later moved into its own
+`frontend/` folder for symmetry with `backend/`. `Dockerfile.frontend` and
+`nginx.frontend.conf` are now `frontend/Dockerfile` and `frontend/nginx.conf`;
+no frontend source or behavior changed.

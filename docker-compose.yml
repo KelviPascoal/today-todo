@@ -59,8 +59,7 @@ services:
 
   frontend:
     build:
-      context: .
-      dockerfile: Dockerfile.frontend
+      context: ./frontend
       target: development
     container_name: today-todo-frontend
     restart: unless-stopped
@@ -70,7 +69,7 @@ services:
     ports:
       - "${FRONTEND_PORT:-5173}:5173"
     volumes:
-      - .:/app
+      - ./frontend:/app
       - /app/node_modules
 
 volumes:

@@ -1,7 +1,7 @@
 # The daily lifecycle
 
 This is the single most important rule of Today Todo (spec §15). Both the
-MVP (`src/utils/rollover.ts`) and the backend implement it identically.
+MVP (`frontend/src/utils/rollover.ts`) and the backend implement it identically.
 
 ## Rule
 
