@@ -82,12 +82,14 @@ commitado.
 ### Migrations (Prisma)
 
 ```bash
-cd backend
-npx prisma migrate dev --name <mudanca>   # criar + aplicar (desenvolvimento)
-npx prisma migrate deploy                 # aplicar pendentes (container/CI/prod)
+docker compose exec backend npx prisma migrate dev --name <mudanca>   # criar + aplicar
+docker compose restart backend                                        # aplicar o novo Prisma Client
 ```
 
-O container do backend roda `prisma migrate deploy` automaticamente ao subir.
+O container do backend roda `prisma migrate deploy` automaticamente ao subir
+— então puxar migrations já existentes do git só exige `docker compose
+restart backend`. Guia completo (criar migration, resetar o banco, Prisma
+Studio, troubleshooting): [docs/docker.md](docs/docker.md).
 
 ### Arquitetura (resumo)
 
@@ -114,6 +116,7 @@ autenticação no futuro).
 | [docs/api.md](docs/api.md) | endpoints, contrato de erro, exemplos `curl` |
 | [docs/daily-lifecycle.md](docs/daily-lifecycle.md) | a regra de virada de dia, em detalhe |
 | [docs/decisions.md](docs/decisions.md) | registro de decisões técnicas (ADRs) |
+| [docs/docker.md](docs/docker.md) | rodar com Docker, criar/aplicar migrations, resetar o banco, troubleshooting |
 | [backend/README.md](backend/README.md) | como rodar, scripts, variáveis de ambiente |
 
 ### Endpoints (STEP 1)

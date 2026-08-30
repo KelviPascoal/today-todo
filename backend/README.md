@@ -8,6 +8,7 @@ MVP still runs on `localStorage` and does not call this API yet (STEP 2).
 - API reference: [../docs/api.md](../docs/api.md)
 - Daily lifecycle rule: [../docs/daily-lifecycle.md](../docs/daily-lifecycle.md)
 - Decisions (ADRs): [../docs/decisions.md](../docs/decisions.md)
+- Docker guide (migrations, reset, troubleshooting): [../docs/docker.md](../docs/docker.md)
 
 ## Run with Docker (recommended)
 
@@ -55,7 +56,10 @@ npx prisma studio                        # browse data
 ```
 
 Migrations are committed under `prisma/migrations/`. `db push` is not used
-(ADR-002).
+(ADR-002). Running under Docker instead? Use `docker compose exec backend
+npx prisma migrate dev --name <change>` and restart the container afterwards
+— see [../docs/docker.md](../docs/docker.md) for the full workflow (creating
+a migration, resetting the DB, Prisma Studio, troubleshooting).
 
 ## Scripts
 
